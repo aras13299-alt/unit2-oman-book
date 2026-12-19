@@ -1,0 +1,9 @@
+/*** Place your styles below ***/ 
+
+
+@font-face{font-family:'Amiri';src:url('../fonts/Amiri-Regular.ttf');font-weight:400}
+@font-face{font-family:'Amiri';src:url('../fonts/Amiri-Bold.ttf');font-weight:700}
+@font-face{font-family:'Tajawal';src:url('../fonts/Tajawal-Medium.ttf');font-weight:500}
+@font-face{font-family:'Tajawal';src:url('../fonts/Tajawal-Bold.ttf');font-weight:700}
+@font-face{font-family:'Tajawal';src:url('../fonts/Tajawal-ExtraBold.ttf');font-weight:800}
+

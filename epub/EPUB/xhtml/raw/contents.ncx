@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+
+<head>
+    <meta name="dtb:uid" content="urn:uuid:fc0334b0-6109-ea26-b89b-b7807e32adc5"/>
+    <meta name="dtb:depth" content="1"/>
+    <meta name="dtb:totalPageCount" content="0"/>
+    <meta name="dtb:maxPageNumber" content="0"/>
+</head>
+
+ <docTitle>
+      <text>فهرس المحتويات</text>
+ </docTitle>
+    
+<navMap>
+    <navPoint id="ncx0" playOrder="1"><navLabel><text>الفهرس و الاهداف</text></navLabel><content src="smcois.xhtml"></content></navPoint><navPoint id="ncx1" playOrder="2"><navLabel><text>المجتمع العماني</text></navLabel><content src="ch1.xhtml"></content></navPoint><navPoint id="ncx2" playOrder="3"><navLabel><text>المؤسسات الثقافية العمانية بين الماضي و الحاضر</text></navLabel><content src="s1tppy.xhtml"></content></navPoint><navPoint id="ncx3" playOrder="4"><navLabel><text>الاسهامات الثقافية و الحضارية العمانية </text></navLabel><content src="sylif0.xhtml"></content></navPoint><navPoint id="ncx4" playOrder="5"><navLabel><text>الأسئلة التقويمية للوحدة</text></navLabel><content src="s9o5ar.xhtml"></content></navPoint><navPoint id="ncx5" playOrder="6"><navLabel><text>صفحة التلعيب</text></navLabel><content src="talib.xhtml"></content></navPoint>
+</navMap>
+    
+</ncx>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>عناصر الحماية في الحصن العُماني</title>
+<style>
+@font-face{font-family:'Tajawal';src:url('../_fonts/Tajawal-Medium.ttf');font-weight:300 500}
+@font-face{font-family:'Tajawal';src:url('../_fonts/Tajawal-Bold.ttf');font-weight:600 700}
+@font-face{font-family:'Tajawal';src:url('../_fonts/Tajawal-ExtraBold.ttf');font-weight:800 900}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:'Tajawal',sans-serif}
+#stage{position:absolute;inset:0;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#9fc6dd 0%,#d8e6ec 55%,#efe4d0 100%);touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+canvas{display:block}
+.head{position:absolute;top:14px;right:18px;left:18px;pointer-events:none;text-align:right}
+.head h1{margin:0;font-size:30px;font-weight:800;color:#13324a;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.head p{margin:2px 0 0;font-size:16px;font-weight:500;color:#2b4a5e}
+.tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;direction:ltr;cursor:pointer;transition:opacity .25s;white-space:nowrap;user-select:none}
+.tag .dot{width:18px;height:18px;border-radius:50%;background:#e9b632;border:3px solid #fff;
+  box-shadow:0 0 0 0 rgba(233,182,50,.7);animation:pulse 2s infinite;flex:none}
+.tag .nm{background:rgba(19,50,74,.88);color:#fff;font-weight:700;font-size:17px;padding:4px 12px 3px;border-radius:999px;
+  border:1.5px solid #e9b632}
+.tag.on .nm{background:#e9b632;color:#13324a}
+.tag.hid{opacity:0;pointer-events:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(233,182,50,.7)}70%{box-shadow:0 0 0 12px rgba(233,182,50,0)}100%{box-shadow:0 0 0 0 rgba(233,182,50,0)}}
+#card{position:absolute;bottom:16px;right:16px;max-width:60%;background:rgba(255,253,247,.96);border-radius:14px;
+  border-right:6px solid #e9b632;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.18);
+  transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none}
+#card.show{transform:none;opacity:1}
+#card h2{margin:0 0 4px;font-size:22px;font-weight:800;color:#7b1f2e}
+#card p{margin:0;font-size:18px;font-weight:600;color:#13324a;line-height:1.5}
+.btns{position:absolute;bottom:16px;left:16px;display:flex;gap:8px}
+.btns button{width:44px;height:44px;border-radius:50%;border:0;background:#13324a;color:#fff;font-size:22px;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.2);font-family:inherit;line-height:44px;padding:0}
+.btns button:active{transform:scale(.94)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="head"><h1>عناصر الحماية في الحصن العُماني</h1><p>أبرز العناصر الدفاعية في واجهة حصن جبرين</p></div>
+  <div id="tags"></div>
+  <div id="card"><h2></h2><p></p></div>
+  <div class="btns"><button id="reset" title="↺">↺</button><button id="zin">+</button><button id="zout">−</button></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function(){
+var stage=document.getElementById('stage');
+var W=function(){return stage.clientWidth},H=function(){return stage.clientHeight};
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(W(),H());
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.insertBefore(renderer.domElement,stage.firstChild);
+var scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xe9e1cf,55,115);
+var camera=new THREE.PerspectiveCamera(38,W()/H(),0.1,400);
+
+// ---------- textures (procedural, offline) ----------
+function rnd(s){var x=Math.sin(s)*43758.5453;return x-Math.floor(x)}
+function plaster(base,grime){
+  var c=document.createElement('canvas');c.width=c.height=256;var g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,256,256);
+  var id=g.getImageData(0,0,256,256),d=id.data;
+  for(var i=0;i<d.length;i+=4){var n=(Math.random()-.5)*22;d[i]+=n;d[i+1]+=n;d[i+2]+=n*.8}
+  g.putImageData(id,0,0);
+  for(var k=0;k<140;k++){g.fillStyle='rgba(90,60,30,'+(Math.random()*.06)+')';
+    g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,4+Math.random()*26,2+Math.random()*10,Math.random()*3,0,7);g.fill()}
+  if(grime){var gr=g.createLinearGradient(0,256,0,150);gr.addColorStop(0,'rgba(70,50,30,.28)');gr.addColorStop(1,'rgba(70,50,30,0)');g.fillStyle=gr;g.fillRect(0,0,256,256)}
+  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function stones(){
+  var c=document.createElement('canvas');c.width=c.height=512;var g=c.getContext('2d');
+  g.fillStyle='#b9a88c';g.fillRect(0,0,512,512);
+  for(var y=0;y<512;y+=32){for(var x=-(y/32%2)*24;x<512;x+=48){
+    var v=205+Math.random()*30|0;g.fillStyle='rgb('+v+','+(v-14)+','+(v-38)+')';g.fillRect(x+2,y+2,44,28)}}
+  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);t.colorSpace=THREE.SRGBColorSpace;return t}
+var texWall=plaster('#c9a273',true), texTop=plaster('#d3ae80',false), texTower=plaster('#c49a6a',true);
+function mat(tex,rx,ry){var t=tex.clone();t.needsUpdate=true;t.repeat.set(rx,ry);return new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0})}
+var dark=new THREE.MeshStandardMaterial({color:0x1c140e,roughness:1});
+var wood=new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.8});
+var frame=new THREE.MeshStandardMaterial({color:0xb68352,roughness:.9});
+
+var fort=new THREE.Group();scene.add(fort);
+function box(w,h,d,m,x,y,z){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;fort.add(b);return b}
+
+// ---------- main walls (front facade at z=+5) ----------
+var mWall=mat(texWall,3,1.2);
+box(18,5,10,mWall,0,2.5,0);                 // ground block
+box(12,2.6,7,mat(texWall,2.5,.7),-3,6.3,-1.2); // upper storey
+box(5,1.6,3,mat(texTop,1,.4),3.5,5.8,2.4);  // raised section by parapet
+// base plinth (darker band)
+box(18.3,.7,10.3,new THREE.MeshStandardMaterial({color:0x8c6b4a,roughness:1}),0,.35,0);
+
+// ---------- crenellations / matareis ----------
+function merlon(x,y,z,ry){
+  var g=new THREE.Group();
+  var b=new THREE.Mesh(new THREE.BoxGeometry(.55,.55,.4),mat(texTop,.2,.2));b.position.y=.27;
+  var p=new THREE.Mesh(new THREE.ConeGeometry(.39,.45,4),b.material);p.rotation.y=Math.PI/4;p.position.y=.77;
+  b.castShadow=p.castShadow=true;g.add(b);g.add(p);g.position.set(x,y,z);g.rotation.y=ry||0;fort.add(g)}
+function crenelRow(x1,x2,y,z,ry){var n=Math.round(Math.abs(x2-x1)/.9);for(var i=0;i<=n;i++){var t=x1+(x2-x1)*i/n;
+  if(ry)merlon(z,y,t,ry);else merlon(t,y,z)}}
+crenelRow(-8.8,8.8,5,4.8);           // front
+crenelRow(-8.8,8.8,5,-4.8);          // back
+crenelRow(-4.6,4.6,5,8.8,Math.PI/2); // right side
+crenelRow(-4.6,4.6,5,-8.8,Math.PI/2);// left side
+crenelRow(-8.8,2.8,7.6,2.1);crenelRow(-8.8,2.8,7.6,-4.5);crenelRow(-4.3,1.7,7.6,-8.8,Math.PI/2);crenelRow(-4.3,0.8,7.6,2.8,Math.PI/2); // upper storey
+// matareis: a projecting parapet with firing slits over the facade
+var mt=box(5.2,1.5,.6,mat(texTop,1.4,.4),3.5,7.3,3.95);
+for(var i=0;i<5;i++){box(.16,.55,.2,dark,1.6+i*.95,7.35,4.2)}
+crenelRow(1.1,5.9,8.05,3.95);
+// loopholes on main walls
+[-6.5,-1,2,6.5].forEach(function(x){box(.22,.7,.2,dark,x,3.8,5.02);box(.22,.7,.2,dark,x,1.9,5.02)});
+[-6,-3,0].forEach(function(x){box(.5,.7,.2,dark,x,6.6,2.32)});
+[-3,0,3].forEach(function(z){box(.2,.7,.22,dark,9.02,3.6,z)});
+
+// ---------- square tower ----------
+var sq=box(4.4,10.5,4.4,mat(texTower,1.2,2.6),-4.5,5.25,-2);
+crenelRow(-6.5,-2.5,10.5,0.0);crenelRow(-6.5,-2.5,10.5,-4.0);
+crenelRow(-3.6,-0.4,10.5,-2.5,Math.PI/2);crenelRow(-3.6,-0.4,10.5,-6.5,Math.PI/2);
+[7.6,9.2].forEach(function(y){box(.5,.75,.2,dark,-4.5,y,.22);box(.2,.75,.5,dark,-2.28,y,-2)});
+// flag pole
+var pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2),new THREE.MeshStandardMaterial({color:0x777777}));pole.position.set(-5.8,12.6,-.5);fort.add(pole);
+var flag=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.9),new THREE.MeshStandardMaterial({color:0xc8102e,side:THREE.DoubleSide}));flag.position.set(-5.1,13.7,-.5);fort.add(flag);
+
+// ---------- round tower ----------
+var rt=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.7,8.4,40),mat(texTower,3,2));
+rt.position.set(10.3,4.2,2.2);rt.castShadow=rt.receiveShadow=true;fort.add(rt);
+for(var a=0;a<18;a++){var an=a/18*Math.PI*2;merlon(10.3+Math.cos(an)*2.15,8.4,2.2+Math.sin(an)*2.15,-an)}
+[2.8,5.6].forEach(function(y){[0.15,.95,1.75].forEach(function(an){var r=2.62-(y/8.4)*.35;
+  box(.22,.7,.22,dark,10.3+Math.cos(an)*r,y,2.2+Math.sin(an)*r)})});
+
+// ---------- entrance (arched door + oil opening above) ----------
+var arch=new THREE.Shape();arch.moveTo(-1.1,0);arch.lineTo(-1.1,2.3);arch.quadraticCurveTo(-1.1,3.1,0,3.45);
+arch.quadraticCurveTo(1.1,3.1,1.1,2.3);arch.lineTo(1.1,0);arch.lineTo(-1.1,0);
+var fr=new THREE.Mesh(new THREE.ExtrudeGeometry(arch,{depth:.3,bevelEnabled:false}),frame);fr.scale.set(1.25,1.12,1);fr.position.set(-3,0,4.95);fort.add(fr);
+var dr=new THREE.Mesh(new THREE.ExtrudeGeometry(arch,{depth:.3,bevelEnabled:false}),wood);dr.scale.set(.95,.95,1);dr.position.set(-3,0,5.05);dr.castShadow=true;fort.add(dr);
+box(.05,3,.05,dark,-3,1.5,5.38);
+var oil=box(.9,.45,.25,dark,-3,4.45,5.03); // opening for pouring boiling oil
+
+// ---------- ground ----------
+var gnd=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshStandardMaterial({map:stones(),roughness:1}));
+gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;scene.add(gnd);
+var bm=new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:.5});
+for(var i=0;i<7;i++){var bo=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,1.1,12),bm);bo.position.set(-10+i*3.4,.55,10);bo.castShadow=true;scene.add(bo);
+  var bt=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),bm);bt.position.set(bo.position.x,1.15,10);scene.add(bt)}
+fort.position.y=0;
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xdfefff,0x8a6a48,1.1));
+var sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.position.set(18,30,22);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);var sc=sun.shadow.camera;sc.left=-25;sc.right=25;sc.top=25;sc.bottom=-25;sc.far=90;sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun);
+
+// ---------- hotspots: book wording ----------
+var spots=[
+ {n:'البرج المربع',d:'للمراقبة والدفاع عن الحصن',p:new THREE.Vector3(-4.5,11.6,-2),v:new THREE.Vector3(0,.3,1)},
+ {n:'المتاريس',d:'حواجز بها فتحات لإطلاق النار',p:new THREE.Vector3(3.5,8.3,4.3),v:new THREE.Vector3(0,0,1)},
+ {n:'البرج الدائري',d:'يتيح رؤية كل الجهات',p:new THREE.Vector3(10.3,9.4,2.2),v:new THREE.Vector3(1,0,.4)},
+ {n:'المدخل',d:'فوقه فتحة لصب الزيت المغلي على الأعداء',p:new THREE.Vector3(-3,2.2,5.6),v:new THREE.Vector3(0,0,1)}
+];
+var tags=document.getElementById('tags'),card=document.getElementById('card');
+spots.forEach(function(s,i){var e=document.createElement('div');e.className='tag';e.innerHTML='<span class="dot"></span><span class="nm">'+s.n+'</span>';
+  e.addEventListener('pointerdown',function(ev){ev.stopPropagation()});
+  e.addEventListener('click',function(ev){ev.stopPropagation();pick(i)});tags.appendChild(e);s.el=e});
+var current=-1;
+function pick(i){current=i;spots.forEach(function(s,j){s.el.classList.toggle('on',j===i)});
+  card.querySelector('h2').textContent=spots[i].n;card.querySelector('p').textContent=spots[i].d;card.classList.add('show');
+  var v=spots[i].v.clone().normalize();goal.theta=Math.atan2(v.x,v.z);goal.phi=1.15;goal.r=34;goal.target.copy(spots[i].p).multiplyScalar(.6);auto=false}
+
+// ---------- camera control (drag / pinch / wheel) ----------
+var view={theta:.55,phi:1.27,r:47,target:new THREE.Vector3(1.5,6.2,0)};
+var home={theta:.55,phi:1.27,r:47,target:new THREE.Vector3(1.5,6.2,0)};
+var goal={theta:view.theta,phi:view.phi,r:view.r,target:view.target.clone()};
+var auto=true,ptrs={},lastDist=0;
+stage.addEventListener('pointerdown',function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);stage.classList.add('drag');auto=false});
+stage.addEventListener('pointermove',function(e){var p=ptrs[e.pointerId];if(!p)return;var ids=Object.keys(ptrs);
+  if(ids.length===1){goal.theta-=(e.clientX-p.x)*.008;goal.phi=Math.min(1.45,Math.max(.35,goal.phi-(e.clientY-p.y)*.006))}
+  p.x=e.clientX;p.y=e.clientY;
+  if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(lastDist)zoom(lastDist/d);lastDist=d}});
+function up(e){delete ptrs[e.pointerId];lastDist=0;if(!Object.keys(ptrs).length)stage.classList.remove('drag')}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',function(e){e.preventDefault();zoom(e.deltaY>0?1.1:.9);auto=false},{passive:false});
+function zoom(f){goal.r=Math.min(80,Math.max(20,goal.r*f))}
+document.getElementById('zin').onclick=function(e){zoom(.85);auto=false};
+document.getElementById('zout').onclick=function(e){zoom(1.18);auto=false};
+['zin','zout','reset'].forEach(function(id){document.getElementById(id).addEventListener('pointerdown',function(e){e.stopPropagation()})});
+document.getElementById('reset').onclick=function(){goal.theta=home.theta;goal.phi=home.phi;goal.r=home.r;goal.target.copy(home.target);
+  current=-1;card.classList.remove('show');spots.forEach(function(s){s.el.classList.remove('on')});auto=true};
+
+function resize(){renderer.setSize(W(),H());camera.aspect=W()/H();camera.updateProjectionMatrix()}
+window.addEventListener('resize',resize);
+
+var tmp=new THREE.Vector3(),camDir=new THREE.Vector3(),clock=new THREE.Clock();
+function frameLoop(){
+  var dt=Math.min(clock.getDelta(),.05);
+  if(auto)goal.theta+=dt*.18;
+  var k=1-Math.pow(.002,dt);
+  view.theta+=(goal.theta-view.theta)*k;view.phi+=(goal.phi-view.phi)*k;view.r+=(goal.r-view.r)*k;view.target.lerp(goal.target,k);
+  camera.position.set(view.target.x+view.r*Math.sin(view.phi)*Math.sin(view.theta),view.target.y+view.r*Math.cos(view.phi),view.target.z+view.r*Math.sin(view.phi)*Math.cos(view.theta));
+  camera.lookAt(view.target);
+  flag.rotation.y=Math.sin(performance.now()/500)*.15;
+  renderer.render(scene,camera);
+  camera.getWorldDirection(camDir);
+  spots.forEach(function(s){tmp.copy(s.p).project(camera);
+    var x=(tmp.x*.5+.5)*W(),y=(-tmp.y*.5+.5)*H();s.el.style.transform='translate('+(x-9)+'px,'+(y-11)+'px)';
+    var facing=s.v.clone().normalize().dot(camDir)<-.25;s.el.classList.toggle('hid',!facing)});
+  requestAnimationFrame(frameLoop)}
+resize();frameLoop();
+window.__ready=true;
+})();
+</script>
+</body>
+</html>

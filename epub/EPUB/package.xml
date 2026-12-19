@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package version="3.0" xml:lang="en" unique-identifier="pub-id" prefix="cc: http://creativecommons.org/ns# rendition: http://www.idpf.org/vocab/rendition/# kotobee: https://www.kotobee.com/vocab# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/" xmlns="http://www.idpf.org/2007/opf">
+    <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+
+        <dc:title id="title"> (11) كتاب الدراسات</dc:title>
+
+        <dc:identifier id="pub-id">urn:uuid:fc0334b0-6109-ea26-b89b-b7807e32adc5</dc:identifier>
+        <meta name="cover" content="img3" />
+
+        <dc:creator>Rashid - Sultan - Suhail</dc:creator>
+        <dc:publisher>N/A</dc:publisher>
+        <dc:rights>Kotobee</dc:rights>
+        <dc:language>ar</dc:language>
+        <dc:description>No description available</dc:description>
+        <meta property="dcterms:modified">2026-12-19T10:36:19Z</meta>
+        <meta property="rendition:layout">reflowable</meta>
+        <meta property="rendition:orientation">auto</meta>
+        <meta property="ibooks:interactive">true</meta>
+        <meta property="ibooks:specified-fonts">false</meta>
+        <meta property="kotobee:version">1.9.9</meta>
+        <meta property="kotobee:build">4006</meta>
+        
+        
+
+        <!-- DAISY requirements -->
+        <meta property="schema:accessMode">textual</meta>
+        <meta property="schema:accessMode">visual</meta>
+        <meta property="schema:accessModeSufficient">textual, visual</meta>
+        <meta property="schema:accessibilityFeature">structuralNavigation</meta> 
+        <meta property="schema:accessibilityHazard">none</meta> 
+        <meta property="schema:accessibilitySummary">The publication contains structural and page navigation.</meta>
+
+
+    </metadata>
+    <manifest>
+        <item id="html0" href="xhtml/raw/smcois.xhtml" media-type="application/xhtml+xml"/>
+<item id="html1" href="xhtml/raw/ch1.xhtml" media-type="application/xhtml+xml"/>
+<item id="html2" href="xhtml/raw/s1tppy.xhtml" media-type="application/xhtml+xml"/>
+<item id="html3" href="xhtml/raw/sylif0.xhtml" media-type="application/xhtml+xml"/>
+<item id="html4" href="xhtml/raw/s9o5ar.xhtml" media-type="application/xhtml+xml"/>
+<item id="html5" href="xhtml/raw/talib.xhtml" media-type="application/xhtml+xml"/>
+<item id="contents" href="xhtml/raw/contents.xhtml"  properties="nav" media-type="application/xhtml+xml"/>
+<item id="ncx" href="xhtml/raw/contents.ncx"  media-type="application/x-dtbncx+xml"/>
+<item id="img0" href="imgs/bg_p01.jpg" media-type="image/jpeg"/>
+<item id="img1" href="imgs/bg_p02.jpg" media-type="image/jpeg"/>
+<item id="img2" href="imgs/jabreen_qr.png" media-type="image/png"/>
+<item id="img3" href="imgs/omanisociety_traditi.jpg" properties="cover-image" media-type="image/jpeg"/>
+<item id="img4" href="imgs/q4_fort.jpg" media-type="image/jpeg"/>
+<item id="img5" href="../_kmeta/ktemplate/icon.png" media-type="image/png"/>
+<item id="aud0" href="audio/audioeditingtask.mp3" media-type="audio/mpeg"/>
+<item id="aud1" href="videos/qaboos1.webm" media-type="audio/webm"/>
+<item id="aud2" href="videos/qaboos2.webm" media-type="audio/webm"/>
+<item id="aud3" href="videos/qaboos3.webm" media-type="audio/webm"/>
+<item id="aud4" href="videos/taawun.webm" media-type="audio/webm"/>
+
+    </manifest>
+    <spine toc="ncx" page-progression-direction="rtl">
+        <itemref idref="html0" properties="rendition:layout-reflowable"/>
+<itemref idref="html1" properties="rendition:layout-reflowable"/>
+<itemref idref="html2" properties="rendition:layout-reflowable"/>
+<itemref idref="html3" properties="rendition:layout-reflowable"/>
+<itemref idref="html4" properties="rendition:layout-reflowable"/>
+<itemref idref="html5" properties="rendition:layout-reflowable"/>
+
+    </spine>
+
+    
+    
+</package>
